@@ -1,0 +1,1736 @@
+<!doctype html>
+<html lang="id" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Saraf &amp; Gerak — Media Pembelajaran Biologi Interaktif</title>
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ["Inter", "sans-serif"],
+            },
+            colors: {
+              brand: {
+                50: "#eef2ff",
+                100: "#e0e7ff",
+                500: "#6366f1",
+                600: "#4f46e5",
+                700: "#4338ca",
+                900: "#312e81",
+              },
+              bio: {
+                teal: "#0d9488",
+                amber: "#f59e0b",
+                rose: "#e11d48",
+                emerald: "#10b981",
+              },
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      /* Animasi denyut impuls saraf pada jalur SVG */
+      @keyframes impulseFlow {
+        0% {
+          stroke-dashoffset: 240;
+        }
+        100% {
+          stroke-dashoffset: 0;
+        }
+      }
+      .animate-impulse {
+        stroke-dasharray: 24 12;
+        animation: impulseFlow 1.6s linear infinite;
+      }
+      @keyframes pulseGlow {
+        0%,
+        100% {
+          transform: scale(1);
+          opacity: 0.95;
+        }
+        50% {
+          transform: scale(1.08);
+          opacity: 1;
+        }
+      }
+      .pulse-node {
+        transform-origin: center;
+        transform-box: fill-box;
+        animation: pulseGlow 1.5s ease-in-out infinite;
+      }
+      /* Custom scrollbar ringan */
+      ::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #f1f5f9;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 9999px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #94a3b8;
+      }
+    </style>
+  </head>
+  <body
+    class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-indigo-100 selection:text-indigo-800 min-h-screen flex flex-col"
+  >
+    <!-- Navbar Utama -->
+    <header
+      class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-sm"
+    >
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div
+          class="flex flex-col md:flex-row md:items-center md:justify-between py-3 gap-3"
+        >
+          <!-- Brand Logo -->
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div
+                class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-teal-500 flex items-center justify-center text-white shadow-md"
+              >
+                <svg
+                  class="w-6 h-6"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M13 10V3L4 14h7v7l9-11h-7z"
+                  />
+                </svg>
+              </div>
+              <div>
+                <h1
+                  class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 leading-none"
+                >
+                  Saraf <span class="text-indigo-600">&amp;</span> Gerak
+                </h1>
+                <p class="text-xs text-slate-500 font-medium mt-0.5">
+                  Biologi SMA Kelas XI • Modul Interaktif
+                </p>
+              </div>
+            </div>
+
+            <!-- Tombol Reset Progres / Info Singkat Mobile -->
+            <span
+              class="md:hidden inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100"
+            >
+              Modul Interaktif
+            </span>
+          </div>
+
+          <!-- Navigasi Tab Utama -->
+          <nav
+            aria-label="Navigasi Materi"
+            class="flex overflow-x-auto pb-1 md:pb-0 gap-1.5 sm:gap-2"
+          >
+            <button
+              onclick="switchTab('saraf')"
+              id="tab-saraf"
+              class="nav-tab flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-all bg-indigo-600 text-white shadow-sm"
+            >
+              Sistem Saraf
+            </button>
+            <button
+              onclick="switchTab('gerak')"
+              id="tab-gerak"
+              class="nav-tab flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-all bg-slate-100 text-slate-600 hover:bg-slate-200"
+            >
+              Sistem Gerak
+            </button>
+            <button
+              onclick="switchTab('kuis')"
+              id="tab-kuis"
+              class="nav-tab flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-all bg-slate-100 text-slate-600 hover:bg-slate-200"
+            >
+              Kuis Evaluasi
+            </button>
+          </nav>
+        </div>
+      </div>
+    </header>
+
+    <!-- Hero Banner Ringkas -->
+    <section
+      class="bg-gradient-to-r from-indigo-900 via-indigo-800 to-teal-800 text-white"
+    >
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div
+          class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4"
+        >
+          <div class="max-w-2xl">
+            <div
+              class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-indigo-100 text-xs font-semibold mb-2 backdrop-blur-sm"
+            >
+              <span
+                class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"
+              ></span>
+              Koordinasi &amp; Lokomosi Tubuh Manusia
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+              Bagaimana Otak Menggerakkan Tubuh dalam Hitungan Milidetik?
+            </h2>
+            <p
+              class="mt-2 text-sm sm:text-base text-indigo-100/90 leading-relaxed"
+            >
+              Pelajari struktur sel saraf (neuron), mekanisme gerak sadar vs
+              refleks, serta anatomi rangka, persendian, dan kontraksi otot
+              secara visual dan interaktif.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2.5">
+            <button
+              onclick="switchTab('saraf')"
+              class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold text-sm shadow-lg transition transform active:scale-95 flex items-center gap-2"
+            >
+              Mulai Belajar
+            </button>
+            <button
+              onclick="switchTab('kuis')"
+              class="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-semibold text-sm border border-white/25 transition flex items-center gap-2"
+            >
+              Uji Pemahaman
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Konten Utama -->
+    <main
+      class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8"
+    >
+      <!-- ========================================================= -->
+      <!-- TAB 1: MATERI SISTEM SARAF                                -->
+      <!-- ========================================================= -->
+      <section id="panel-saraf" class="tab-panel space-y-8">
+        <!-- Kartu 1: Struktur Neuron Interaktif -->
+        <div
+          class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-7"
+        >
+          <div
+            class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-100"
+          >
+            <div>
+              <span
+                class="text-xs font-bold uppercase tracking-wider text-indigo-600"
+                >Sub-bab 1.1</span
+              >
+              <h3 class="text-xl sm:text-2xl font-bold text-slate-900">
+                Struktur &amp; Fungsi Sel Saraf (Neuron)
+              </h3>
+            </div>
+            <span
+              class="text-xs bg-indigo-50 text-indigo-700 font-medium px-3 py-1.5 rounded-lg"
+            >
+              Pilih bagian neuron di bawah gambar untuk melihat fungsinya
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-6 items-center">
+            <!-- Gambar Struktur Neuron -->
+            <div
+              class="lg:col-span-7 bg-slate-900 rounded-2xl p-4 sm:p-6 relative overflow-hidden shadow-inner"
+            >
+              <div
+                class="flex items-center justify-between text-xs text-slate-400 mb-2"
+              >
+                <span>Diagram Struktur Sel Saraf (Neuron)</span>
+                <span class="text-amber-400 font-semibold"
+                  >Arah Impuls: Dendrit → Akson</span
+                >
+              </div>
+
+              <div class="bg-white rounded-xl p-2 sm:p-3 overflow-hidden">
+                <img
+                  src="./src/assets/images/neuron_diagram.jpg"
+                  alt="Diagram Struktur Sel Saraf (Neuron)"
+                  class="w-full h-auto rounded-lg object-contain mx-auto"
+                />
+              </div>
+
+              <!-- Tombol Cepat Bagian Neuron -->
+              <div
+                class="flex flex-wrap gap-1.5 mt-3 pt-3 border-t border-slate-800"
+              >
+                <button
+                  onclick="selectNeuronPart('dendrit')"
+                  data-part="dendrit"
+                  class="neuron-pill px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-700 ring-1 ring-white/30 text-sky-300 hover:bg-slate-700"
+                >
+                  1. Dendrit
+                </button>
+                <button
+                  onclick="selectNeuronPart('nukleus')"
+                  data-part="nukleus"
+                  class="neuron-pill px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-rose-300 hover:bg-slate-700"
+                >
+                  2. Nukleus
+                </button>
+                <button
+                  onclick="selectNeuronPart('akson')"
+                  data-part="akson"
+                  class="neuron-pill px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-amber-300 hover:bg-slate-700"
+                >
+                  3. Akson
+                </button>
+                <button
+                  onclick="selectNeuronPart('soma')"
+                  data-part="soma"
+                  class="neuron-pill px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-indigo-300 hover:bg-slate-700"
+                >
+                  4. Soma
+                </button>
+                <button
+                  onclick="selectNeuronPart('ranvier')"
+                  data-part="ranvier"
+                  class="neuron-pill px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-yellow-300 hover:bg-slate-700"
+                >
+                  5. Nodus Ranvier
+                </button>
+                <button
+                  onclick="selectNeuronPart('mielin')"
+                  data-part="mielin"
+                  class="neuron-pill px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-teal-300 hover:bg-slate-700"
+                >
+                  6. Selubung Mielin
+                </button>
+                <button
+                  onclick="selectNeuronPart('schwann')"
+                  data-part="schwann"
+                  class="neuron-pill px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-emerald-300 hover:bg-slate-700"
+                >
+                  7. Sel Schwann
+                </button>
+                <button
+                  onclick="selectNeuronPart('sinapsis')"
+                  data-part="sinapsis"
+                  class="neuron-pill px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-fuchsia-300 hover:bg-slate-700"
+                >
+                  8. Sinapsis
+                </button>
+              </div>
+            </div>
+
+            <!-- Panel Detail Bagian Neuron Terpilih -->
+            <div
+              class="lg:col-span-5 bg-indigo-50/70 border border-indigo-100 rounded-2xl p-5 sm:p-6 flex flex-col justify-between h-full"
+            >
+              <div id="neuron-detail-box">
+                <div
+                  class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-600 text-white text-xs font-bold mb-3"
+                >
+                  Bagian Terpilih
+                </div>
+                <h4
+                  id="neuron-part-title"
+                  class="text-xl font-extrabold text-slate-900"
+                >
+                  1. Dendrit
+                </h4>
+                <p
+                  id="neuron-part-desc"
+                  class="mt-2.5 text-sm sm:text-base text-slate-700 leading-relaxed"
+                >
+                  Serabut pendek bercabang yang keluar dari badan sel. Dendrit
+                  berfungsi <strong>menerima impuls saraf</strong> dari reseptor
+                  atau ujung akson neuron sebelumnya, lalu meneruskannya menuju
+                  badan sel.
+                </p>
+                <div
+                  class="mt-4 p-3.5 rounded-xl bg-white border border-indigo-100"
+                >
+                  <p
+                    class="text-xs font-bold text-indigo-700 uppercase tracking-wide"
+                  >
+                    Fakta Penting Biologi
+                  </p>
+                  <p
+                    id="neuron-part-fact"
+                    class="text-xs sm:text-sm text-slate-600 mt-1"
+                  >
+                    Semakin banyak percabangan dendrit suatu neuron, semakin
+                    banyak koneksi sinaptik yang dapat dibentuk untuk memproses
+                    informasi di otak.
+                  </p>
+                </div>
+              </div>
+
+              <!-- Klasifikasi 3 Jenis Neuron -->
+              <div class="mt-6 pt-4 border-t border-indigo-200/70">
+                <p class="text-xs font-bold text-slate-500 uppercase mb-2">
+                  3 Jenis Neuron Berdasarkan Fungsi:
+                </p>
+                <div class="grid grid-cols-3 gap-2 text-center">
+                  <div
+                    class="bg-white p-2.5 rounded-xl border border-slate-200"
+                  >
+                    <div class="text-xs font-bold text-slate-800">Sensorik</div>
+                    <div class="text-[11px] text-slate-500">Reseptor → SSP</div>
+                  </div>
+                  <div
+                    class="bg-white p-2.5 rounded-xl border border-slate-200"
+                  >
+                    <div class="text-xs font-bold text-slate-800">
+                      Interneuron
+                    </div>
+                    <div class="text-[11px] text-slate-500">
+                      Penghubung di SSP
+                    </div>
+                  </div>
+                  <div
+                    class="bg-white p-2.5 rounded-xl border border-slate-200"
+                  >
+                    <div class="text-xs font-bold text-slate-800">Motorik</div>
+                    <div class="text-[11px] text-slate-500">SSP → Efektor</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Kartu 2: Sistem Saraf Pusat vs Tepi -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div
+            class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6"
+          >
+            <div class="flex items-center gap-3 mb-4">
+              <div
+                class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center font-extrabold text-xs"
+              >
+                SSP
+              </div>
+              <div>
+                <h4 class="text-lg font-bold text-slate-900">
+                  Sistem Saraf Pusat (SSP)
+                </h4>
+                <p class="text-xs text-slate-500">
+                  Pusat kendali &amp; pengolahan seluruh informasi tubuh
+                </p>
+              </div>
+            </div>
+            <ul class="space-y-3 text-sm text-slate-700">
+              <li class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                <strong class="text-indigo-700">1. Otak (Ensefalon):</strong>
+                Dilindungi tengkorak &amp; selaput meninges. Terdiri atas
+                <em>Cerebrum</em> (otak besar: pusat berpikir, memori,
+                kesadaran), <em>Cerebellum</em> (otak kecil: keseimbangan &amp;
+                koordinasi gerak), <em>Batang Otak</em>, dan
+                <em>Medula Oblongata</em> (pusat pernapasan &amp; detak
+                jantung).
+              </li>
+              <li class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                <strong class="text-indigo-700"
+                  >2. Sumsum Tulang Belakang (Medula Spinalis):</strong
+                >
+                Terletak di dalam ruas tulang belakang. Berfungsi sebagai
+                penghubung impuls dari dan ke otak, serta menjadi
+                <strong>pusat gerak refleks</strong>.
+              </li>
+            </ul>
+          </div>
+
+          <div
+            class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6"
+          >
+            <div class="flex items-center gap-3 mb-4">
+              <div
+                class="w-10 h-10 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center font-extrabold text-xs"
+              >
+                SST
+              </div>
+              <div>
+                <h4 class="text-lg font-bold text-slate-900">
+                  Sistem Saraf Tepi (SST)
+                </h4>
+                <p class="text-xs text-slate-500">
+                  Jaringan serabut saraf di luar otak dan sumsum tulang belakang
+                </p>
+              </div>
+            </div>
+            <ul class="space-y-3 text-sm text-slate-700">
+              <li class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                <strong class="text-teal-700">1. Saraf Somatik (Sadar):</strong>
+                Mengatur gerakan otot rangka secara sadar. Terdiri atas
+                <strong>12 pasang saraf kranial</strong> (dari otak) dan
+                <strong>31 pasang saraf spinal</strong> (dari sumsum tulang
+                belakang).
+              </li>
+              <li class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                <strong class="text-teal-700"
+                  >2. Saraf Otonom (Tak Sadar):</strong
+                >
+                Mengatur kerja organ dalam secara otomatis. Dibagi menjadi
+                <strong>Saraf Simpatik</strong> (memacu kerja organ saat kondisi
+                darurat/<em>fight-or-flight</em>) dan
+                <strong>Saraf Parasimpatik</strong> (menenangkan &amp;
+                memulihkan energi tubuh).
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Kartu 3: Perbandingan Gerak Sadar vs Gerak Refleks -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+          <div
+            class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5"
+          >
+            <div>
+              <span
+                class="text-xs font-bold uppercase tracking-wider text-amber-600"
+                >Sub-bab 1.2</span
+              >
+              <h3 class="text-xl font-bold text-slate-900">
+                Mekanisme Gerak Sadar vs Gerak Refleks
+              </h3>
+            </div>
+            <div class="inline-flex rounded-xl bg-slate-100 p-1">
+              <button
+                onclick="setPathwayMode('sadar')"
+                id="btn-path-sadar"
+                class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow-sm transition"
+              >
+                Jalur Gerak Sadar
+              </button>
+              <button
+                onclick="setPathwayMode('refleks')"
+                id="btn-path-refleks"
+                class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition"
+              >
+                Jalur Gerak Refleks
+              </button>
+            </div>
+          </div>
+
+          <!-- Visualisasi Alur Impuls Dinamis -->
+          <div
+            id="pathway-visualizer"
+            class="bg-slate-900 rounded-2xl p-5 text-white"
+          >
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <span
+                id="pathway-badge"
+                class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-500/30 text-indigo-200 border border-indigo-400/30"
+              >
+                Gerak Sadar (Disadari Otak)
+              </span>
+              <span id="pathway-example" class="text-xs text-slate-300">
+                Contoh: Menulis catatan, mengambil gelas air, menendang bola.
+              </span>
+            </div>
+
+            <!-- Diagram Alur Langkah demi Langkah -->
+            <div
+              id="pathway-steps"
+              class="grid grid-cols-2 sm:grid-cols-5 gap-3 items-center"
+            >
+              <!-- Diisi otomatis via JS -->
+            </div>
+
+            <!-- Ilustrasi Contoh Gerak Sadar -->
+            <div
+              id="pathway-image-box"
+              class="mt-4 grid grid-cols-1 sm:grid-cols-12 gap-4 items-center bg-white/5 border border-white/10 rounded-xl p-3.5"
+            >
+              <div
+                class="sm:col-span-4 overflow-hidden rounded-lg bg-slate-800"
+              >
+                <img
+                  id="pathway-image"
+                  src="./src/assets/images/gerak_sadar_lari.jpg"
+                  alt="Contoh gerak sadar: seseorang berlari atas koordinasi otak"
+                  class="w-full h-52 sm:h-44 object-cover object-center"
+                />
+              </div>
+              <div class="sm:col-span-8 space-y-1.5">
+                <span
+                  id="pathway-image-label"
+                  class="inline-block text-[11px] font-bold uppercase tracking-wider text-indigo-300"
+                >
+                  Ilustrasi Gerak Sadar
+                </span>
+                <h4
+                  id="pathway-image-title"
+                  class="text-sm sm:text-base font-bold text-white"
+                >
+                  Berlari dengan Koordinasi Otak &amp; Otot
+                </h4>
+                <p
+                  id="pathway-image-desc"
+                  class="text-xs sm:text-sm text-slate-300 leading-relaxed"
+                >
+                  Aktivitas berlari merupakan contoh gerak sadar: otak memproses
+                  rangsangan visual dan keseimbangan tubuh, lalu mengirim
+                  perintah melalui neuron motorik menuju otot rangka untuk
+                  mengayunkan kaki dan lengan secara teratur.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- TAB 2: MATERI SISTEM GERAK                                -->
+      <!-- ========================================================= -->
+      <section id="panel-gerak" class="tab-panel hidden space-y-8">
+        <!-- Sub-navigasi Sistem Gerak -->
+        <div
+          class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-7"
+        >
+          <div
+            class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-slate-100"
+          >
+            <div>
+              <span
+                class="text-xs font-bold uppercase tracking-wider text-teal-600"
+                >Bab 2 • Sistem Lokomosi</span
+              >
+              <h3 class="text-xl sm:text-2xl font-bold text-slate-900">
+                Alat Gerak Pasif (Rangka &amp; Sendi) dan Aktif (Otot)
+              </h3>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button
+                onclick="switchGerakSub('rangka')"
+                id="sub-rangka"
+                class="gerak-sub-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-teal-600 text-white shadow-sm"
+              >
+                1. Sistem Rangka
+              </button>
+              <button
+                onclick="switchGerakSub('sendi')"
+                id="sub-sendi"
+                class="gerak-sub-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-600 hover:bg-slate-200"
+              >
+                2. Persendian (Artikulasi)
+              </button>
+              <button
+                onclick="switchGerakSub('otot')"
+                id="sub-otot"
+                class="gerak-sub-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-600 hover:bg-slate-200"
+              >
+                3. Sistem Otot &amp; Kontraksi
+              </button>
+              <button
+                onclick="switchGerakSub('kelainan')"
+                id="sub-kelainan"
+                class="gerak-sub-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-600 hover:bg-slate-200"
+              >
+                4. Kelainan Tulang
+              </button>
+            </div>
+          </div>
+
+          <!-- SUB-PANEL 2.1: RANGKA -->
+          <div
+            id="gerak-content-rangka"
+            class="gerak-sub-panel mt-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start"
+          >
+            <div
+              class="lg:col-span-5 bg-slate-900 rounded-2xl p-5 text-white flex flex-col items-center"
+            >
+              <p class="text-xs text-slate-400 mb-3 self-start">
+                Ilustrasi Sistem Rangka &amp; Jenis Persendian:
+              </p>
+              <!-- Gambar Rangka & Persendian Manusia -->
+              <div class="w-full bg-white rounded-xl p-2.5 overflow-hidden">
+                <img
+                  src="./src/assets/images/rangka_sendi_diagram.jpg"
+                  alt="Diagram Rangka Manusia dan Jenis Persendian"
+                  class="w-full h-auto rounded-lg object-contain mx-auto"
+                />
+              </div>
+              <div class="flex gap-3 mt-3 text-xs">
+                <button
+                  onclick="highlightSkeleton('aksial')"
+                  class="px-3 py-1.5 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-400/30 font-semibold"
+                >
+                  Rangka Aksial (80 Tulang)
+                </button>
+                <button
+                  onclick="highlightSkeleton('apendikular')"
+                  class="px-3 py-1.5 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-400/30 font-semibold"
+                >
+                  Apendikular (126 Tulang)
+                </button>
+              </div>
+            </div>
+
+            <div class="lg:col-span-7 space-y-4">
+              <div
+                id="skeleton-info-card"
+                class="p-5 rounded-2xl bg-sky-50 border border-sky-200"
+              >
+                <h4 class="text-lg font-extrabold text-slate-900">
+                  Rangka Aksial (Sumbu Tubuh — 80 Tulang)
+                </h4>
+                <p class="text-sm text-slate-700 mt-1.5 leading-relaxed">
+                  Berfungsi utama melindungi organ-organ vital seperti otak,
+                  jantung, paru-paru, dan sumsum tulang belakang. Meliputi:
+                  <strong>tulang tengkorak</strong>,
+                  <strong>tulang belakang (vertebrae)</strong>,
+                  <strong>tulang dada (sternum)</strong>, dan
+                  <strong>tulang rusuk (costae)</strong>.
+                </p>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                  <h5 class="font-bold text-sm text-slate-900">
+                    Fungsi Utama Rangka
+                  </h5>
+                  <ul
+                    class="mt-2 text-xs text-slate-600 space-y-1.5 list-disc list-inside"
+                  >
+                    <li>Penopang &amp; pemberi bentuk tubuh</li>
+                    <li>Alat gerak pasif (digerakkan otot)</li>
+                    <li>
+                      Tempat pembentukan sel darah (hematopoiesis) di sumsum
+                      merah
+                    </li>
+                    <li>Tempat penyimpanan mineral kalsium &amp; fosfor</li>
+                  </ul>
+                </div>
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                  <h5 class="font-bold text-sm text-slate-900">
+                    Bentuk &amp; Jenis Tulang
+                  </h5>
+                  <ul
+                    class="mt-2 text-xs text-slate-600 space-y-1.5 list-disc list-inside"
+                  >
+                    <li>
+                      <strong>Tulang Pipa:</strong> Paha (femur), lengan atas
+                      (humerus)
+                    </li>
+                    <li>
+                      <strong>Tulang Pipih:</strong> Tengkorak, belikat, rusuk
+                    </li>
+                    <li>
+                      <strong>Tulang Pendek:</strong> Pergelangan tangan &amp;
+                      kaki
+                    </li>
+                    <li>
+                      <strong>Tulang Rawan (Kartilago):</strong> Daun telinga,
+                      cuping hidung, cakram sendi
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SUB-PANEL 2.2: PERSENDIAN -->
+          <div
+            id="gerak-content-sendi"
+            class="gerak-sub-panel hidden mt-6 space-y-5"
+          >
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                <span
+                  class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-700"
+                  >Sinartrosis</span
+                >
+                <h4 class="font-bold text-slate-900 mt-2">Sendi Mati</h4>
+                <p class="text-xs text-slate-600 mt-1">
+                  Tidak memungkinkan adanya gerakan sama sekali karena
+                  dihubungkan jaringan ikat fibrosa rapat. Contoh:
+                  <strong>Sutura antar tulang tengkorak</strong>.
+                </p>
+              </div>
+              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                <span
+                  class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-700"
+                  >Amfiartrosis</span
+                >
+                <h4 class="font-bold text-slate-900 mt-2">Sendi Kaku</h4>
+                <p class="text-xs text-slate-600 mt-1">
+                  Memungkinkan gerakan sangat terbatas akibat bantalan tulang
+                  rawan. Contoh: <strong>Antar ruas tulang belakang</strong> dan
+                  simfisis pubis.
+                </p>
+              </div>
+              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                <span
+                  class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700"
+                  >Diartrosis</span
+                >
+                <h4 class="font-bold text-slate-900 mt-2">
+                  Sendi Gerak (Sinovial)
+                </h4>
+                <p class="text-xs text-slate-600 mt-1">
+                  Memungkinkan gerakan bebas karena memiliki rongga sendi berisi
+                  cairan sinovial pelumas.
+                </p>
+              </div>
+            </div>
+
+            <h4 class="font-bold text-base text-slate-900 pt-2">
+              Macam-Macam Sendi Gerak (Diartrosis):
+            </h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              <div class="p-4 rounded-xl border border-teal-100 bg-teal-50/50">
+                <div class="font-bold text-sm text-teal-900">
+                  1. Sendi Peluru
+                </div>
+                <p class="text-xs text-slate-600 mt-1">
+                  Gerak ke segala arah (3 poros). Contoh:
+                  <strong>Tulang lengan atas dengan gelang bahu</strong>, tulang
+                  paha dengan gelang panggul.
+                </p>
+              </div>
+              <div class="p-4 rounded-xl border border-teal-100 bg-teal-50/50">
+                <div class="font-bold text-sm text-teal-900">
+                  2. Sendi Engsel
+                </div>
+                <p class="text-xs text-slate-600 mt-1">
+                  Gerak satu arah seperti engsel pintu. Contoh:
+                  <strong>Siku, lutut</strong>, dan ruas-ruas jari.
+                </p>
+              </div>
+              <div class="p-4 rounded-xl border border-teal-100 bg-teal-50/50">
+                <div class="font-bold text-sm text-teal-900">
+                  3. Sendi Putar
+                </div>
+                <p class="text-xs text-slate-600 mt-1">
+                  Gerak rotasi/memutar pada satu sumbu. Contoh:
+                  <strong>Tulang tengkorak dengan tulang atlas (leher)</strong>,
+                  tulang hasta &amp; pengumpil.
+                </p>
+              </div>
+              <div class="p-4 rounded-xl border border-teal-100 bg-teal-50/50">
+                <div class="font-bold text-sm text-teal-900">
+                  4. Sendi Pelana
+                </div>
+                <p class="text-xs text-slate-600 mt-1">
+                  Gerak dua arah seperti penunggang kuda. Contoh:
+                  <strong>Pangkal ibu jari tangan</strong> (karpal-metakarpal).
+                </p>
+              </div>
+              <div class="p-4 rounded-xl border border-teal-100 bg-teal-50/50">
+                <div class="font-bold text-sm text-teal-900">
+                  5. Sendi Geser (Luncur)
+                </div>
+                <p class="text-xs text-slate-600 mt-1">
+                  Gerak menggeser antar permukaan datar tulang. Contoh:
+                  <strong>Tulang-tulang pergelangan tangan</strong> &amp;
+                  pergelangan kaki.
+                </p>
+              </div>
+              <div class="p-4 rounded-xl border border-teal-100 bg-teal-50/50">
+                <div class="font-bold text-sm text-teal-900">
+                  6. Sendi Gulung (Kondiloid)
+                </div>
+                <p class="text-xs text-slate-600 mt-1">
+                  Gerak maju-mundur dan kanan-kiri tanpa rotasi penuh. Contoh:
+                  <strong>Tulang pengumpil dengan pergelangan tangan</strong>.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- SUB-PANEL 2.3: SISTEM OTOT -->
+          <div
+            id="gerak-content-otot"
+            class="gerak-sub-panel hidden mt-6 space-y-6"
+          >
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div class="p-4 rounded-2xl bg-rose-50/60 border border-rose-100">
+                <h4 class="font-bold text-rose-900 text-sm">
+                  Otot Rangka (Lurik)
+                </h4>
+                <p class="text-xs text-slate-700 mt-1.5">
+                  Melekat pada rangka, berbentuk silindris panjang, inti banyak
+                  di tepi, berlurik gelap-terang, bekerja
+                  <strong>secara sadar</strong>, cepat lelah.
+                </p>
+              </div>
+              <div
+                class="p-4 rounded-2xl bg-amber-50/60 border border-amber-100"
+              >
+                <h4 class="font-bold text-amber-900 text-sm">Otot Polos</h4>
+                <p class="text-xs text-slate-700 mt-1.5">
+                  Menyusun organ dalam (usus, lambung, pembuluh darah),
+                  berbentuk gelendong, inti satu di tengah, bekerja
+                  <strong>tak sadar</strong>, lambat &amp; tahan lelah.
+                </p>
+              </div>
+              <div
+                class="p-4 rounded-2xl bg-indigo-50/60 border border-indigo-100"
+              >
+                <h4 class="font-bold text-indigo-900 text-sm">Otot Jantung</h4>
+                <p class="text-xs text-slate-700 mt-1.5">
+                  Hanya di dinding jantung, silindris bercabang dengan diskus
+                  interkalaris, inti di tengah, bekerja
+                  <strong>tak sadar</strong> &amp; ritmis seumur hidup.
+                </p>
+              </div>
+            </div>
+
+            <div class="bg-slate-900 text-white rounded-2xl p-5">
+              <h4 class="font-bold text-base text-amber-400">
+                Mekanisme Kontraksi Otot (Teori Filamen Meluncur / Sliding
+                Filament)
+              </h4>
+              <p
+                class="text-xs sm:text-sm text-slate-300 mt-1.5 leading-relaxed"
+              >
+                Saat impuls saraf tiba di sambungan neuromuskular, asetilkolin
+                dilepaskan dan memicu keluarnya ion
+                <strong>Ca<sup>2+</sup></strong> dari retikulum sarkoplasma. Ion
+                Ca<sup>2+</sup> berikatan dengan troponin sehingga membuka sisi
+                aktif aktin. Kepala <strong>miosin</strong> menarik filamen
+                <strong>aktin</strong> ke arah tengah sarkomer (zona H dan pita
+                I memendek, sementara panjang pita A tetap) menggunakan energi
+                <strong>ATP</strong>.
+              </p>
+              <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div class="p-3 rounded-xl bg-white/10">
+                  <strong class="text-emerald-300"
+                    >Sifat Kerja Otot Antagonis (Berlawanan):</strong
+                  >
+                  <p class="text-slate-300 mt-1">
+                    Contoh: <strong>Bisep &amp; Trisep</strong>. Saat lengan
+                    ditekuk (fleksi), otot bisep berkontraksi dan otot trisep
+                    berelaksasi. Saat diluruskan (ekstensi), sebaliknya.
+                  </p>
+                </div>
+                <div class="p-3 rounded-xl bg-white/10">
+                  <strong class="text-sky-300"
+                    >Sifat Kerja Otot Sinergis (Searah):</strong
+                  >
+                  <p class="text-slate-300 mt-1">
+                    Contoh:
+                    <strong
+                      >Otot pronator teres &amp; pronator kuadratus</strong
+                    >
+                    yang bekerja bersama menelungkupkan telapak tangan.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SUB-PANEL 2.4: KELAINAN PADA TULANG -->
+          <div
+            id="gerak-content-kelainan"
+            class="gerak-sub-panel hidden mt-6 space-y-6"
+          >
+            <div>
+              <h4 class="font-bold text-base text-slate-900">
+                Kelainan Lengkungan Tulang Belakang
+              </h4>
+              <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+                Sering dipicu oleh kebiasaan postur duduk yang salah atau beban
+                tubuh yang tidak seimbang:
+              </p>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+                <div class="p-4 rounded-2xl bg-sky-50/70 border border-sky-200">
+                  <span
+                    class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-sky-100 text-sky-800"
+                    >Melengkung ke Samping</span
+                  >
+                  <h5 class="font-bold text-slate-900 mt-2">Skoliosis</h5>
+                  <p class="text-xs text-slate-700 mt-1.5 leading-relaxed">
+                    Kelainan tulang belakang yang melengkung ke arah samping
+                    kiri atau kanan sehingga membentuk huruf
+                    <strong>S</strong> atau <strong>C</strong>. Tampak dari bahu
+                    atau pinggul yang tidak sejajar, sering dipicu kebiasaan
+                    duduk miring atau membawa beban berat di satu sisi bahu.
+                  </p>
+                </div>
+
+                <div
+                  class="p-4 rounded-2xl bg-amber-50/70 border border-amber-200"
+                >
+                  <span
+                    class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800"
+                    >Melengkung ke Belakang</span
+                  >
+                  <h5 class="font-bold text-slate-900 mt-2">Kifosis</h5>
+                  <p class="text-xs text-slate-700 mt-1.5 leading-relaxed">
+                    Kelainan tulang belakang bagian punggung atas (toraks) yang
+                    melengkung berlebihan ke belakang sehingga penderita tampak
+                    <strong>membungkuk</strong>. Umumnya disebabkan kebiasaan
+                    duduk membungkuk saat belajar/bekerja atau pengeroposan
+                    tulang belakang.
+                  </p>
+                </div>
+
+                <div
+                  class="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200"
+                >
+                  <span
+                    class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800"
+                    >Melengkung ke Depan</span
+                  >
+                  <h5 class="font-bold text-slate-900 mt-2">Lordosis</h5>
+                  <p class="text-xs text-slate-700 mt-1.5 leading-relaxed">
+                    Kelainan tulang belakang bagian pinggang (lumbal) yang
+                    melengkung berlebihan ke arah depan sehingga perut tampak
+                    menonjol dan pinggang tertarik ke belakang. Bisa dipicu
+                    kebiasaan posisi duduk/berdiri yang keliru atau beban perut
+                    berlebih.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <h4 class="font-bold text-base text-slate-900">
+                Gangguan Kepadatan &amp; Struktur Tulang Lainnya
+              </h4>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-3">
+                <div
+                  class="p-4 rounded-2xl bg-rose-50/70 border border-rose-200"
+                >
+                  <span
+                    class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-800"
+                    >Kepadatan Menurun</span
+                  >
+                  <h5 class="font-bold text-slate-900 mt-2">Osteoporosis</h5>
+                  <p class="text-xs text-slate-700 mt-1.5 leading-relaxed">
+                    Kondisi berkurangnya kepadatan massa tulang sehingga tulang
+                    menjadi <strong>keropos, rapuh, dan mudah patah</strong>.
+                    Dipicu kekurangan kalsium dan vitamin D, kurang olahraga,
+                    serta penurunan hormon estrogen pada usia lanjut.
+                  </p>
+                </div>
+
+                <div
+                  class="p-4 rounded-2xl bg-teal-50/70 border border-teal-200"
+                >
+                  <span
+                    class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-teal-100 text-teal-800"
+                    >Defisiensi Vitamin D</span
+                  >
+                  <h5 class="font-bold text-slate-900 mt-2">
+                    Rakitis &amp; Osteomalasia
+                  </h5>
+                  <p class="text-xs text-slate-700 mt-1.5 leading-relaxed">
+                    Pelunakan tulang akibat kekurangan vitamin D, kalsium, atau
+                    fosfor sehingga proses pengerasan tulang terganggu. Pada
+                    anak-anak (rakitis), dapat menyebabkan kaki melengkung
+                    membentuk huruf <strong>O</strong> atau <strong>X</strong>.
+                  </p>
+                </div>
+
+                <div
+                  class="p-4 rounded-2xl bg-slate-50 border border-slate-200"
+                >
+                  <span
+                    class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-200 text-slate-800"
+                    >Cedera Mekanik</span
+                  >
+                  <h5 class="font-bold text-slate-900 mt-2">
+                    Fraktur &amp; Fisura
+                  </h5>
+                  <p class="text-xs text-slate-700 mt-1.5 leading-relaxed">
+                    <strong>Fraktur</strong> adalah patah tulang akibat benturan
+                    keras (tertutup jika kulit tetap utuh, terbuka jika menembus
+                    kulit). <strong>Fisura</strong> adalah retak pada tulang
+                    tanpa menyebabkan tulang terpisah.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-slate-900 text-white rounded-2xl p-5">
+              <h4 class="font-bold text-base text-teal-300">
+                Upaya Menjaga Kesehatan &amp; Kekuatan Tulang
+              </h4>
+              <div class="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                <div class="p-3 rounded-xl bg-white/10">
+                  <strong class="text-amber-300">Postur Ergonomis:</strong>
+                  <p class="text-slate-300 mt-1">
+                    Duduk tegak dengan punggung bersandar rata, sejajarkan layar
+                    dengan mata, dan hindari membawa tas berat di satu bahu.
+                  </p>
+                </div>
+                <div class="p-3 rounded-xl bg-white/10">
+                  <strong class="text-emerald-300"
+                    >Nutrisi Kalsium &amp; Vitamin D:</strong
+                  >
+                  <p class="text-slate-300 mt-1">
+                    Konsumsi susu, ikan, kacang-kacangan, dan sayuran hijau
+                    serta berjemur sinar matahari pagi untuk aktivasi vitamin D.
+                  </p>
+                </div>
+                <div class="p-3 rounded-xl bg-white/10">
+                  <strong class="text-sky-300">Aktivitas Fisik Rutin:</strong>
+                  <p class="text-slate-300 mt-1">
+                    Olahraga teratur seperti jalan cepat, berlari, atau latihan
+                    beban ringan merangsang pembentukan massa tulang baru.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- TAB 3: KUIS EVALUASI INTERAKTIF                           -->
+      <!-- ========================================================= -->
+      <section id="panel-kuis" class="tab-panel hidden">
+        <div
+          class="max-w-3xl mx-auto bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8"
+        >
+          <div
+            class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 border-b border-slate-100"
+          >
+            <div>
+              <span
+                class="text-xs font-bold uppercase tracking-wider text-indigo-600"
+                >Evaluasi Pembelajaran</span
+              >
+              <h3 class="text-xl sm:text-2xl font-bold text-slate-900">
+                Kuis Sistem Saraf &amp; Sistem Gerak
+              </h3>
+            </div>
+            <div class="flex items-center gap-3">
+              <span
+                id="quiz-progress-badge"
+                class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold"
+              >
+                Soal 1 dari 5
+              </span>
+              <span
+                id="quiz-score-badge"
+                class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold"
+              >
+                Skor: 0
+              </span>
+            </div>
+          </div>
+
+          <!-- Bar Progres Kuis -->
+          <div
+            class="w-full bg-slate-100 h-2 rounded-full overflow-hidden mt-4"
+          >
+            <div
+              id="quiz-progress-bar"
+              class="bg-indigo-600 h-full transition-all duration-300"
+              style="width: 20%"
+            ></div>
+          </div>
+
+          <!-- Kontainer Pertanyaan -->
+          <div id="quiz-container" class="mt-6">
+            <div
+              class="inline-block px-2.5 py-1 rounded-md bg-indigo-50 text-indigo-700 text-xs font-semibold mb-2"
+              id="quiz-category"
+            >
+              Topik: Struktur Neuron
+            </div>
+            <h4
+              id="quiz-question"
+              class="text-base sm:text-lg font-bold text-slate-900 leading-snug"
+            >
+              Memuat pertanyaan...
+            </h4>
+
+            <!-- Pilihan Jawaban -->
+            <div id="quiz-options" class="mt-5 space-y-2.5">
+              <!-- Diisi otomatis via JS -->
+            </div>
+
+            <!-- Kotak Pembahasan Langsung -->
+            <div
+              id="quiz-feedback"
+              class="hidden mt-5 p-4 rounded-xl border text-sm leading-relaxed"
+            >
+              <!-- Diisi otomatis setelah user menjawab -->
+            </div>
+
+            <!-- Tombol Navigasi Soal -->
+            <div class="mt-6 flex justify-end">
+              <button
+                id="quiz-next-btn"
+                onclick="nextQuestion()"
+                class="hidden px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-sm transition"
+              >
+                Soal Berikutnya →
+              </button>
+            </div>
+          </div>
+
+          <!-- Layar Hasil Akhir Kuis -->
+          <div
+            id="quiz-result-screen"
+            class="hidden text-center py-6 space-y-4"
+          >
+            <h4 class="text-2xl font-extrabold text-slate-900">
+              Evaluasi Selesai!
+            </h4>
+            <p
+              class="text-slate-600 text-sm max-w-md mx-auto"
+              id="result-message"
+            >
+              Kamu telah menyelesaikan seluruh soal evaluasi Sistem Saraf dan
+              Sistem Gerak.
+            </p>
+            <div
+              class="inline-flex items-center gap-4 px-6 py-4 rounded-2xl bg-slate-50 border border-slate-200"
+            >
+              <div>
+                <div class="text-xs text-slate-500 uppercase font-bold">
+                  Nilai Akhir
+                </div>
+                <div
+                  class="text-3xl font-black text-indigo-600"
+                  id="final-score-value"
+                >
+                  100
+                </div>
+              </div>
+              <div class="h-10 w-px bg-slate-200"></div>
+              <div>
+                <div class="text-xs text-slate-500 uppercase font-bold">
+                  Jawaban Benar
+                </div>
+                <div
+                  class="text-xl font-bold text-emerald-600"
+                  id="final-correct-count"
+                >
+                  5 / 5
+                </div>
+              </div>
+            </div>
+            <div class="pt-3">
+              <button
+                onclick="restartQuiz()"
+                class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-md transition"
+              >
+                Ulangi Kuis
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 mt-auto">
+      <div
+        class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500"
+      >
+        <p>
+          <strong>Saraf &amp; Gerak</strong> — Media Pembelajaran Biologi
+          Interaktif SMA
+        </p>
+        <p>
+          Dirancang dengan materi visual interaktif dan kuis evaluasi mandiri.
+        </p>
+      </div>
+    </footer>
+
+    <!-- ========================================================= -->
+    <!-- LOGIKA JAVASCRIPT INTERAKTIF                              -->
+    <!-- ========================================================= -->
+    <script>
+      // -----------------------------------------------------------
+      // 1. NAVIGASI TAB UTAMA
+      // -----------------------------------------------------------
+      function switchTab(tabId) {
+        // Sembunyikan semua panel
+        document.querySelectorAll(".tab-panel").forEach((panel) => {
+          panel.classList.add("hidden");
+        });
+        // Reset gaya semua tombol tab
+        document.querySelectorAll(".nav-tab").forEach((btn) => {
+          btn.classList.remove("bg-indigo-600", "text-white", "shadow-sm");
+          btn.classList.add(
+            "bg-slate-100",
+            "text-slate-600",
+            "hover:bg-slate-200",
+          );
+        });
+
+        // Tampilkan panel terpilih
+        const activePanel = document.getElementById("panel-" + tabId);
+        if (activePanel) activePanel.classList.remove("hidden");
+
+        // Aktifkan tombol tab terpilih
+        const activeBtn = document.getElementById("tab-" + tabId);
+        if (activeBtn) {
+          activeBtn.classList.remove(
+            "bg-slate-100",
+            "text-slate-600",
+            "hover:bg-slate-200",
+          );
+          activeBtn.classList.add("bg-indigo-600", "text-white", "shadow-sm");
+        }
+      }
+
+      // -----------------------------------------------------------
+      // 2. DATA & INTERAKSI DIAGRAM NEURON
+      // -----------------------------------------------------------
+      const neuronData = {
+        dendrit: {
+          title: "1. Dendrit",
+          desc: "Serabut pendek bercabang yang keluar dari soma (badan sel). Dendrit berfungsi menerima impuls saraf dari reseptor atau ujung akson neuron sebelumnya, lalu meneruskannya menuju soma.",
+          fact: "Semakin banyak percabangan dendrit suatu neuron, semakin banyak koneksi sinaptik yang dapat dibentuk untuk memproses informasi di otak.",
+        },
+        nukleus: {
+          title: "2. Nukleus (Inti Sel)",
+          desc: "Terletak di tengah soma dan berfungsi mengatur seluruh aktivitas metabolisme, ekspresi gen, serta sintesis protein (termasuk neurotransmiter) di dalam sel saraf.",
+          fact: "Neuron dewasa umumnya tidak membelah lagi (berada pada fase G0), sehingga kerusakan jaringan saraf sulit beregenerasi secara cepat.",
+        },
+        akson: {
+          title: "3. Akson (Neurit)",
+          desc: "Serabut sitoplasma tunggal yang panjang dan berfungsi menghantarkan impuls listrik (potensial aksi) menjauhi soma menuju neuron lain atau ke organ efektor (otot/kelenjar).",
+          fact: "Akson terpanjang pada tubuh manusia membentang dari pangkal tulang belakang hingga ujung jari kaki (saraf skiatik), panjangnya bisa lebih dari 1 meter!",
+        },
+        soma: {
+          title: "4. Soma (Badan Sel)",
+          desc: "Bagian utama neuron yang berisi sitoplasma, badan Nissl (retikulum endoplasma kasar), dan organel sel. Berfungsi mengolah dan meneruskan impuls dari dendrit ke akson.",
+          fact: "Kumpulan soma neuron di sistem saraf pusat disebut nukleus, sedangkan di sistem saraf tepi disebut ganglion.",
+        },
+        ranvier: {
+          title: "5. Nodus Ranvier",
+          desc: "Celah pada akson yang tidak terbungkus selubung mielin. Celah ini memungkinkan terjadinya konduksi saltatori (impuls melompat dari satu nodus ke nodus berikutnya).",
+          fact: "Berkat adanya Nodus Ranvier, kecepatan rambat impuls pada akson bermielin bisa mencapai 120 meter per detik!",
+        },
+        mielin: {
+          title: "6. Selubung Mielin",
+          desc: "Lapisan lemak (fosfolipid) yang membungkus akson dan berfungsi sebagai isolator listrik serta pelindung akson agar hantaran impuls berlangsung jauh lebih cepat.",
+          fact: "Kerusakan selubung mielin menyebabkan gangguan penghantaran impuls saraf, seperti pada penyakit Multiple Sclerosis (MS).",
+        },
+        schwann: {
+          title: "7. Sel Schwann",
+          desc: "Sel penyokong (neuroglia) pada sistem saraf tepi yang membentuk selubung mielin di sekeliling akson, memberi nutrisi, serta membantu proses regenerasi akson yang cedera.",
+          fact: "Satu sel Schwann hanya membentuk satu segmen selubung mielin pada satu akson, berbeda dengan oligodendrosit di otak yang dapat membungkus beberapa akson sekaligus.",
+        },
+        sinapsis: {
+          title: "8. Sinapsis (Terminal Akson)",
+          desc: "Titik pertemuan di ujung percabangan akson yang memiliki vesikel berisi neurotransmiter (seperti asetilkolin atau dopamin) untuk meneruskan sinyal ke neuron atau sel target berikutnya.",
+          fact: "Di sinapsis, sinyal listrik diubah sementara menjadi sinyal kimia (neurotransmiter) sebelum kembali menjadi sinyal listrik di sel target.",
+        },
+      };
+
+      function selectNeuronPart(partKey) {
+        const info = neuronData[partKey];
+        if (!info) return;
+        document.getElementById("neuron-part-title").textContent = info.title;
+        document.getElementById("neuron-part-desc").textContent = info.desc;
+        document.getElementById("neuron-part-fact").textContent = info.fact;
+
+        document.querySelectorAll(".neuron-pill").forEach((pill) => {
+          const isActive = pill.dataset.part === partKey;
+          pill.classList.toggle("bg-slate-700", isActive);
+          pill.classList.toggle("bg-slate-800", !isActive);
+          pill.classList.toggle("ring-1", isActive);
+          pill.classList.toggle("ring-white/30", isActive);
+        });
+      }
+
+      // -----------------------------------------------------------
+      // 3. VISUALIZER JALUR GERAK SADAR VS REFLEKS
+      // -----------------------------------------------------------
+      const pathwayContent = {
+        sadar: {
+          badge: "Gerak Sadar (Melibatkan Pengolahan Otak)",
+          example:
+            "Contoh: Berlari, menulis catatan, mengambil gelas air, menekan tombol.",
+          image: {
+            src: "./src/assets/images/gerak_sadar_lari.jpg",
+            alt: "Contoh gerak sadar: seseorang berlari atas koordinasi otak",
+            label: "Ilustrasi Gerak Sadar",
+            labelClass:
+              "inline-block text-[11px] font-bold uppercase tracking-wider text-indigo-300",
+            title: "Berlari dengan Koordinasi Otak & Otot",
+            desc: "Aktivitas berlari merupakan contoh gerak sadar: otak memproses rangsangan visual dan keseimbangan tubuh, lalu mengirim perintah melalui neuron motorik menuju otot rangka untuk mengayunkan kaki dan lengan secara teratur.",
+          },
+          steps: [
+            {
+              title: "1. Rangsang",
+              desc: "Stimulus diterima indra",
+            },
+            { title: "2. Reseptor", desc: "Mengubah jadi impuls" },
+            { title: "3. N. Sensorik", desc: "Menuju ke otak" },
+            { title: "4. Otak", desc: "Diolah & diputuskan" },
+            {
+              title: "5. N. Motorik → Efektor",
+              desc: "Otot bergerak sadar",
+            },
+          ],
+        },
+        refleks: {
+          badge: "Gerak Refleks (Jalur Pintas Sumsum Tulang Belakang)",
+          example:
+            "Contoh: Menarik tangan saat terkena benda panas, refleks lutut.",
+          image: {
+            src: "./src/assets/images/gerak_refleks_panas_1796180198587.jpg",
+            alt: "Contoh gerak refleks: menarik tangan secara spontan saat menyentuh ketel panas",
+            label: "Ilustrasi Gerak Refleks",
+            labelClass:
+              "inline-block text-[11px] font-bold uppercase tracking-wider text-rose-300",
+            title: "Menarik Tangan Spontan dari Benda Panas",
+            desc: "Saat tangan mendekati atau menyentuh ketel panas, reseptor suhu/nyeri mengirim impuls melalui neuron sensorik ke sumsum tulang belakang. Interneuron langsung membalas lewat neuron motorik sehingga otot menarik tangan sebelum rasa sakit disadari otak.",
+          },
+          steps: [
+            {
+              title: "1. Rangsang",
+              desc: "Stimulus berbahaya/tiba-tiba",
+            },
+            {
+              title: "2. Reseptor",
+              desc: "Deteksi cepat di kulit/otot",
+            },
+            {
+              title: "3. N. Sensorik",
+              desc: "Menuju sumsum tlg belakang",
+            },
+            {
+              title: "4. Sumsum Tlg Belakang",
+              desc: "Interneuron langsung membalas",
+            },
+            {
+              title: "5. N. Motorik → Efektor",
+              desc: "Gerak cepat melindungi tubuh",
+            },
+          ],
+        },
+      };
+
+      function setPathwayMode(mode) {
+        const data = pathwayContent[mode];
+        const btnSadar = document.getElementById("btn-path-sadar");
+        const btnRefleks = document.getElementById("btn-path-refleks");
+
+        if (mode === "sadar") {
+          btnSadar.className =
+            "px-3.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow-sm transition";
+          btnRefleks.className =
+            "px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition";
+        } else {
+          btnRefleks.className =
+            "px-3.5 py-1.5 rounded-lg text-xs font-bold bg-rose-600 text-white shadow-sm transition";
+          btnSadar.className =
+            "px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition";
+        }
+
+        document.getElementById("pathway-badge").textContent = data.badge;
+        document.getElementById("pathway-example").textContent = data.example;
+
+        const imageBox = document.getElementById("pathway-image-box");
+        if (imageBox && data.image) {
+          imageBox.classList.remove("hidden");
+          const imgEl = document.getElementById("pathway-image");
+          imgEl.src = data.image.src;
+          imgEl.alt = data.image.alt;
+          const labelEl = document.getElementById("pathway-image-label");
+          labelEl.textContent = data.image.label;
+          labelEl.className = data.image.labelClass;
+          document.getElementById("pathway-image-title").textContent =
+            data.image.title;
+          document.getElementById("pathway-image-desc").textContent =
+            data.image.desc;
+        } else if (imageBox) {
+          imageBox.classList.add("hidden");
+        }
+
+        const container = document.getElementById("pathway-steps");
+        container.innerHTML = data.steps
+          .map(
+            (step, idx) => `
+        <div class="p-3.5 rounded-xl bg-white/10 border border-white/15 text-center relative">
+          <div class="text-xs font-bold text-amber-300">${step.title}</div>
+          <div class="text-[11px] text-slate-300 mt-0.5">${step.desc}</div>
+        </div>
+      `,
+          )
+          .join("");
+      }
+
+      // Inisialisasi tampilan awal jalur gerak sadar
+      setPathwayMode("sadar");
+
+      // -----------------------------------------------------------
+      // 4. INTERAKSI MATERI SISTEM GERAK (SUB-TAB & RANGKA)
+      // -----------------------------------------------------------
+      function switchGerakSub(subName) {
+        document
+          .querySelectorAll(".gerak-sub-panel")
+          .forEach((p) => p.classList.add("hidden"));
+        document.querySelectorAll(".gerak-sub-btn").forEach((b) => {
+          b.classList.remove("bg-teal-600", "text-white", "shadow-sm");
+          b.classList.add(
+            "bg-slate-100",
+            "text-slate-600",
+            "hover:bg-slate-200",
+          );
+        });
+
+        document
+          .getElementById("gerak-content-" + subName)
+          .classList.remove("hidden");
+        const activeBtn = document.getElementById("sub-" + subName);
+        activeBtn.classList.remove(
+          "bg-slate-100",
+          "text-slate-600",
+          "hover:bg-slate-200",
+        );
+        activeBtn.classList.add("bg-teal-600", "text-white", "shadow-sm");
+      }
+
+      function highlightSkeleton(zone) {
+        const card = document.getElementById("skeleton-info-card");
+        if (zone === "aksial") {
+          card.className =
+            "p-5 rounded-2xl bg-sky-50 border border-sky-200 transition";
+          card.innerHTML = `
+          <h4 class="text-lg font-extrabold text-slate-900">Rangka Aksial (Sumbu Tubuh — 80 Tulang)</h4>
+          <p class="text-sm text-slate-700 mt-1.5 leading-relaxed">
+            Berfungsi utama melindungi organ-organ vital seperti otak, jantung, paru-paru, dan sumsum tulang belakang. Meliputi: <strong>tulang tengkorak (22 tulang)</strong>, <strong>tulang telinga dalam &amp; hioid (7 tulang)</strong>, <strong>tulang belakang/vertebrae (26 ruas)</strong>, <strong>tulang dada (sternum)</strong>, dan <strong>tulang rusuk (12 pasang)</strong>.
+          </p>
+        `;
+        } else {
+          card.className =
+            "p-5 rounded-2xl bg-amber-50 border border-amber-200 transition";
+          card.innerHTML = `
+          <h4 class="text-lg font-extrabold text-slate-900">Rangka Apendikular (Anggota Gerak — 126 Tulang)</h4>
+          <p class="text-sm text-slate-700 mt-1.5 leading-relaxed">
+            Berfungsi utama untuk pergerakan dan lokomosi tubuh. Terdiri atas <strong>gelang bahu</strong> (selangka &amp; belikat), <strong>anggota gerak atas</strong> (humerus, radius, ulna, karpal, metakarpal, falanges), <strong>gelang panggul</strong> (usus, duduk, kemaluan), dan <strong>anggota gerak bawah</strong> (femur, patela, tibia, fibula, tarsal, metatarsal, falanges).
+          </p>
+        `;
+        }
+      }
+
+      // -----------------------------------------------------------
+      // 5. KUIS EVALUASI INTERAKTIF (5 SOAL BIOLOGI SMA)
+      // -----------------------------------------------------------
+      const quizQuestions = [
+        {
+          category: "Struktur Neuron",
+          question:
+            "Bagian sel saraf yang berfungsi mempercepat jalannya impuls dengan cara membuat potensial aksi melompat (konduksi saltatori) adalah...",
+          options: ["Dendrit", "Nodus Ranvier", "Badan Nissl", "Sinapsis"],
+          correct: 1,
+          explanation:
+            "Nodus Ranvier adalah celah di antara selubung mielin yang tidak terisolasi, sehingga impuls listrik dapat melompat dari satu nodus ke nodus berikutnya dan mempercepat penghantaran sinyal.",
+        },
+        {
+          category: "Mekanisme Gerak Refleks",
+          question:
+            "Urutan jalur penghantaran impuls pada gerak refleks lutut yang benar adalah...",
+          options: [
+            "Reseptor → Neuron motorik → Otak → Neuron sensorik → Efektor",
+            "Reseptor → Neuron sensorik → Otak → Neuron motorik → Efektor",
+            "Reseptor → Neuron sensorik → Sumsum tulang belakang → Neuron motorik → Efektor",
+            "Stimulus → Efektor → Neuron sensorik → Sumsum tulang belakang → Reseptor",
+          ],
+          correct: 2,
+          explanation:
+            "Gerak refleks melewati jalur pintas (lengkung refleks) dari reseptor → neuron sensorik → interneuron di sumsum tulang belakang → neuron motorik → efektor tanpa menunggu pengolahan di otak.",
+        },
+        {
+          category: "Sistem Rangka",
+          question:
+            "Kelompok tulang berikut yang seluruhnya termasuk ke dalam rangka aksial (sumbu tubuh) manusia adalah...",
+          options: [
+            "Tulang tengkorak, tulang rusuk, dan tulang belakang",
+            "Tulang paha, tulang kering, dan tulang betis",
+            "Tulang lengan atas, tulang pengumpil, dan tulang hasta",
+            "Tulang selangka, tulang belikat, dan tulang panggul",
+          ],
+          correct: 0,
+          explanation:
+            "Rangka aksial terdiri atas tengkorak, tulang belakang (vertebrae), tulang dada (sternum), dan tulang rusuk (costae). Sedangkan tulang anggota gerak termasuk rangka apendikular.",
+        },
+        {
+          category: "Persendian (Artikulasi)",
+          question:
+            "Hubungan antar tulang pada pangkal ibu jari tangan yang memungkinkan gerakan dua arah (maju-mundur dan ke samping) disebut...",
+          options: [
+            "Sendi engsel",
+            "Sendi peluru",
+            "Sendi pelana",
+            "Sendi putar",
+          ],
+          correct: 2,
+          explanation:
+            "Sendi pelana terdapat pada pertemuan tulang karpal dan metakarpal ibu jari, memungkinkan gerakan dua poros menyerupai penunggang kuda.",
+        },
+        {
+          category: "Sifat Kerja Otot",
+          question:
+            "Ketika kamu meluruskan lengan bawah (gerak ekstensi) setelah mengangkat barbel, kondisi pasangan otot lengan atas yang terjadi adalah...",
+          options: [
+            "Otot bisep berkontraksi dan otot trisep berelaksasi",
+            "Otot bisep berelaksasi dan otot trisep berkontraksi",
+            "Otot bisep dan otot trisep berkontraksi bersamaan",
+            "Otot bisep dan otot trisep berelaksasi bersamaan",
+          ],
+          correct: 1,
+          explanation:
+            "Bisep dan trisep bekerja secara antagonis. Untuk meluruskan lengan (ekstensi), otot trisep berkontraksi sedangkan otot bisep berelaksasi.",
+        },
+      ];
+
+      let currentQuestionIndex = 0;
+      let quizScore = 0;
+      let hasAnsweredCurrent = false;
+
+      function renderQuizQuestion() {
+        const q = quizQuestions[currentQuestionIndex];
+        hasAnsweredCurrent = false;
+
+        document.getElementById("quiz-progress-badge").textContent =
+          `Soal ${currentQuestionIndex + 1} dari ${quizQuestions.length}`;
+        document.getElementById("quiz-score-badge").textContent =
+          `Skor: ${quizScore}`;
+        document.getElementById("quiz-progress-bar").style.width =
+          `${((currentQuestionIndex + 1) / quizQuestions.length) * 100}%`;
+
+        document.getElementById("quiz-category").textContent =
+          `Topik: ${q.category}`;
+        document.getElementById("quiz-question").textContent =
+          `${currentQuestionIndex + 1}. ${q.question}`;
+
+        const feedbackEl = document.getElementById("quiz-feedback");
+        feedbackEl.classList.add("hidden");
+        feedbackEl.innerHTML = "";
+
+        const nextBtn = document.getElementById("quiz-next-btn");
+        nextBtn.classList.add("hidden");
+        nextBtn.textContent =
+          currentQuestionIndex === quizQuestions.length - 1
+            ? "Lihat Hasil Akhir"
+            : "Soal Berikutnya →";
+
+        const optionsContainer = document.getElementById("quiz-options");
+        const letters = ["A", "B", "C", "D"];
+        optionsContainer.innerHTML = q.options
+          .map(
+            (opt, idx) => `
+        <button onclick="selectQuizOption(${idx})" id="opt-btn-${idx}"
+                class="w-full text-left p-3.5 sm:p-4 rounded-xl border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/50 transition flex items-start gap-3 group">
+          <span class="w-7 h-7 rounded-lg bg-slate-100 group-hover:bg-indigo-600 group-hover:text-white text-slate-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5 transition">
+            ${letters[idx]}
+          </span>
+          <span class="text-sm text-slate-800 font-medium">${opt}</span>
+        </button>
+      `,
+          )
+          .join("");
+      }
+
+      function selectQuizOption(selectedIndex) {
+        if (hasAnsweredCurrent) return;
+        hasAnsweredCurrent = true;
+
+        const q = quizQuestions[currentQuestionIndex];
+        const isCorrect = selectedIndex === q.correct;
+
+        if (isCorrect) {
+          quizScore++;
+          document.getElementById("quiz-score-badge").textContent =
+            `Skor: ${quizScore}`;
+        }
+
+        // Soroti tombol jawaban benar & salah
+        q.options.forEach((_, idx) => {
+          const btn = document.getElementById(`opt-btn-${idx}`);
+          btn.disabled = true;
+          btn.classList.remove(
+            "hover:border-indigo-400",
+            "hover:bg-indigo-50/50",
+          );
+
+          if (idx === q.correct) {
+            btn.classList.remove("border-slate-200");
+            btn.classList.add("border-emerald-500", "bg-emerald-50");
+          } else if (idx === selectedIndex && !isCorrect) {
+            btn.classList.remove("border-slate-200");
+            btn.classList.add("border-rose-500", "bg-rose-50");
+          }
+        });
+
+        // Tampilkan penjelasan
+        const feedbackEl = document.getElementById("quiz-feedback");
+        feedbackEl.classList.remove("hidden");
+        if (isCorrect) {
+          feedbackEl.className =
+            "mt-5 p-4 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-950 text-sm leading-relaxed";
+          feedbackEl.innerHTML = `<strong>Tepat Sekali!</strong> ${q.explanation}`;
+        } else {
+          feedbackEl.className =
+            "mt-5 p-4 rounded-xl border border-rose-200 bg-rose-50 text-rose-950 text-sm leading-relaxed";
+          feedbackEl.innerHTML = `<strong>Kurang Tepat.</strong> ${q.explanation}`;
+        }
+
+        document.getElementById("quiz-next-btn").classList.remove("hidden");
+      }
+
+      function nextQuestion() {
+        if (currentQuestionIndex < quizQuestions.length - 1) {
+          currentQuestionIndex++;
+          renderQuizQuestion();
+        } else {
+          showQuizResults();
+        }
+      }
+
+      function showQuizResults() {
+        document.getElementById("quiz-container").classList.add("hidden");
+        const resultScreen = document.getElementById("quiz-result-screen");
+        resultScreen.classList.remove("hidden");
+
+        const finalPercent = Math.round(
+          (quizScore / quizQuestions.length) * 100,
+        );
+        document.getElementById("final-score-value").textContent = finalPercent;
+        document.getElementById("final-correct-count").textContent =
+          `${quizScore} / ${quizQuestions.length}`;
+
+        const msgEl = document.getElementById("result-message");
+
+        if (finalPercent >= 85) {
+          msgEl.textContent =
+            "Luar biasa! Pemahamanmu tentang Sistem Saraf dan Sistem Gerak sangat matang.";
+        } else if (finalPercent >= 60) {
+          msgEl.textContent =
+            "Bagus! Kamu sudah memahami sebagian besar konsep dasar, coba pelajari kembali pembahasan soal yang masih keliru.";
+        } else {
+          msgEl.textContent =
+            "Tetap semangat! Yuk baca ulang materi Sistem Saraf & Gerak sebelum mengulang kuis.";
+        }
+      }
+
+      function restartQuiz() {
+        currentQuestionIndex = 0;
+        quizScore = 0;
+        document.getElementById("quiz-result-screen").classList.add("hidden");
+        document.getElementById("quiz-container").classList.remove("hidden");
+        renderQuizQuestion();
+      }
+
+      // Muat soal pertama saat halaman dibuka
+      window.addEventListener("DOMContentLoaded", () => {
+        renderQuizQuestion();
+      });
+    </script>
+  </body>
+</html>
